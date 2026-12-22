@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#071913" />
+  <title>Christmas Wonderland – A Tree Full of Wishes</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./responsive.css" />
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body class="perf-high">
+  <!-- LAYER 0: Arctic Sky Outside Window (Offscreen-Blurred Aurora, Stars, Santa & 4 Reindeer) -->
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <!-- LAYER 1: Cozy Classic Christmas Room Backdrop (Window, Lantern, Bookcase, Fireplace, Rug) -->
+  <div id="roomBackdrop" aria-hidden="true">
+    <!-- Left Snowy Window Frame -->
+    <div class="room-window-wrap">
+      <div class="window-frame">
+        <div class="window-mullion-v"></div>
+        <div class="window-mullion-h m1"></div>
+        <div class="window-mullion-h m2"></div>
+        <div class="window-snow-ledge"></div>
+        <!-- Distant snowy silhouettes outside window -->
+        <svg class="window-pines" viewBox="0 0 360 180" preserveAspectRatio="none">
+          <path d="M0,180 L25,95 L50,180 Z M40,180 L78,70 L116,180 Z M95,180 L125,110 L155,180 Z M245,180 L285,82 L325,180 Z M300,180 L335,105 L360,180 Z" fill="#0c2033" opacity="0.88"/>
+          <path d="M25,95 L18,118 L32,118 Z M78,70 L66,104 L90,104 Z M285,82 L274,112 L296,112 Z" fill="#cbd5e1" opacity="0.48"/>
+          <!-- Cozy distant cabin with warm lit window -->
+          <g transform="translate(185,126)">
+            <polygon points="0,22 24,2 48,22" fill="#1e293b"/>
+            <path d="M0,22 L24,2 L48,22" stroke="#e2e8f0" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <rect x="6" y="22" width="36" height="24" fill="#172538"/>
+            <rect x="13" y="28" width="9" height="9" rx="1" fill="#fde047" opacity="0.95"/>
+            <rect x="27" y="28" width="9" height="9" rx="1" fill="#fbbf24" opacity="0.9"/>
+          </g>
+        </svg>
+      </div>
+      <div class="window-sill">
+        <!-- Warm Candle Lantern on Window Sill -->
+        <div class="sill-lantern">
+          <div class="lantern-glow"></div>
+          <svg viewBox="0 0 48 72" width="44" height="66">
+            <path d="M16,14 C16,6 32,6 32,14" stroke="#d4af37" stroke-width="2.2" fill="none"/>
+            <polygon points="10,20 24,11 38,20" fill="#2c1d12" stroke="#b48a3c" stroke-width="1.2"/>
+            <rect x="12" y="20" width="24" height="38" rx="3" fill="rgba(254,240,138,0.22)" stroke="#4a311e" stroke-width="2.5"/>
+            <rect x="20" y="38" width="8" height="18" rx="1.5" fill="#fef3c7"/>
+            <path class="candle-flame" d="M24,26 C27,31 27,36 24,38 C21,36 21,31 24,26 Z" fill="#fde047"/>
+            <rect x="9" y="58" width="30" height="6" rx="2" fill="#2c1d12"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Wooden Bookcase & Crackling Stone Fireplace -->
+    <div class="room-hearth-wrap">
+      <div class="bookcase-panel">
+        <div class="shelf"><span class="book b1"></span><span class="book b2"></span><span class="book b3"></span><span class="book b4"></span></div>
+        <div class="shelf"><span class="book b5"></span><span class="book b2"></span><span class="book b6"></span></div>
+        <div class="shelf"><span class="book b3"></span><span class="book b1"></span><span class="book b4"></span></div>
+      </div>
+
+      <div class="fireplace-unit">
+        <!-- Mantel Candles & Garland -->
+        <div class="mantel-top">
+          <div class="mantel-candle c1"><span class="flame"></span></div>
+          <div class="mantel-candle c2"><span class="flame"></span></div>
+          <div class="mantel-garland">
+            <span class="g-bulb"></span><span class="g-bulb"></span><span class="g-bulb"></span><span class="g-bulb"></span><span class="g-bulb"></span>
+          </div>
+        </div>
+        <div class="mantel-beam"></div>
+        <div class="hearth-stone">
+          <div class="firebox">
+            <div class="fire-ambient-glow"></div>
+            <div class="flame-tongue f1"></div>
+            <div class="flame-tongue f2"></div>
+            <div class="flame-tongue f3"></div>
+            <div class="fire-logs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Warm Wooden Floor & Circular Festive Green Rug -->
+    <div class="room-floor">
+      <div class="floor-warm-reflection"></div>
+      <div class="floor-cool-reflection"></div>
+      <div class="festive-rug"></div>
+    </div>
+  </div>
+
+  <!-- LAYER 2: Interactive 3D Tree Container (Three.js + WebGL Fallback 2D Canvas) -->
+  <div id="tree3dContainer" role="application" aria-label="Cây thông Noel 3D tương tác">
+    <canvas id="fallback2dCanvas" class="hidden"></canvas>
+  </div>
+
+  <!-- LAYER 3: Foreground Magic FX (Crystal Snowflakes, Butterflies, Stardust, Starlight Gala FX) -->
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- FLOATING TOAST NOTIFICATIONS -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- ======================================================================
+       FLOATING HUD (Visible after authentication)
+       ====================================================================== -->
+  <header id="mainHud" class="hud-bar hidden">
+    <!-- Top Left: Tree Info & Live Stats -->
+    <div class="hud-left">
+      <div class="glass-pill brand-pill">
+        <span class="brand-star" aria-hidden="true">✦</span>
+        <div class="brand-text">
+          <h1 id="hudTreeTitle">Christmas Wonderland</h1>
+          <div class="hud-stats">
+            <span id="hudParticipants">0 người tham gia</span>
+            <span class="dot">•</span>
+            <span id="hudWishesCount">0 lời chúc</span>
+          </div>
+        </div>
+      </div>
+      <div id="hudModeBadge" class="mode-badge" title="Trạng thái kết nối dữ liệu">
+        <span class="status-dot"></span>
+        <span id="hudModeText">UI Preview (Chờ kết nối GĐ 4–5)</span>
+      </div>
+    </div>
+
+    <!-- Top Right: Navigation, Music & Account -->
+    <div class="hud-right">
+      <nav class="glass-pill stage-switcher" aria-label="Chuyển màn hình trải nghiệm">
+        <button class="stage-btn active" data-view="tree" title="Cây thông 3D">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2L6.5 10h3L5 17h14l-4.5-7h3L12 2z"/><path d="M12 17v5"/></svg>
+          <span>Cây 3D</span>
+        </button>
+        <button class="stage-btn" data-view="letter" title="Thiệp chúc từ chủ nhân">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+          <span>Thiệp</span>
+        </button>
+        <button class="stage-btn" data-view="heart" title="Trái tim kỷ niệm">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s-7-4.6-9.2-8.7C1.2 9.1 3.1 5.5 6.7 5.5c2 0 3.6 1.1 5.3 2.9 1.7-1.8 3.3-2.9 5.3-2.9 3.6 0 5.5 3.6 3.9 6.8C19 16.4 12 21 12 21z"/></svg>
+          <span>Kỷ niệm</span>
+        </button>
+      </nav>
+
+      <!-- Music Toggle -->
+      <button id="musicBtn" class="glass-pill icon-pill" title="Bật/Tắt nhạc Giáng Sinh">
+        <div id="musicEq" class="music-eq" aria-hidden="true">
+          <span class="eq-bar b1"></span>
+          <span class="eq-bar b2"></span>
+          <span class="eq-bar b3"></span>
+        </div>
+        <span id="musicLabel" class="hide-sm">Nhạc</span>
+      </button>
+
+      <!-- Account / Menu Dropdown -->
+      <div class="account-dropdown-wrap">
+        <button id="accountMenuBtn" class="glass-pill account-pill" aria-expanded="false" aria-haspopup="true">
+          <span id="accountAvatar" class="avatar-circle">?</span>
+          <span id="accountNameShort" class="hide-sm">Khách</span>
+        </button>
+        <div id="accountDropdown" class="dropdown-menu glass-pine hidden">
+          <div class="dropdown-header">
+            <strong id="dropdownUserName">Người nhận</strong>
+            <small id="dropdownCodeHint">Phiên bảo mật</small>
+          </div>
+          <button class="dropdown-item" id="openMyWishesBtn">
+            <span>✨ Lời chúc của tôi</span>
+            <span id="myWishesBadge" class="count-chip">0</span>
+          </button>
+          <div class="dropdown-divider"></div>
+          <div class="dropdown-perf">
+            <span>Hiệu năng đồ họa</span>
+            <div class="perf-pills">
+              <button class="perf-btn active" data-perf="high">Cao</button>
+              <button class="perf-btn" data-perf="balanced">Vừa</button>
+              <button class="perf-btn" data-perf="lite">Nhẹ</button>
+            </div>
+          </div>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item" id="openAdminFromMenuBtn">🛡️ Trang Quản trị (Chủ cây)</button>
+          <button class="dropdown-item" id="lockSiteBtn">🔒 Khóa tạm thời</button>
+          <button class="dropdown-item danger" id="logoutBtn">🚪 Đăng xuất thiết bị</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BOTTOM CTA BAR (Tree View) -->
+  <div id="treeBottomBar" class="tree-bottom-bar hidden">
+    <p class="camera-hint">Kéo để xoay 360° · Cuộn hoặc chụm để phóng to · Chạm vật phẩm trên cây</p>
+    <div class="cta-row">
+      <button id="openWishComposerBtn" class="btn-crimson-cta">
+        <span class="cta-sparkle">✦</span>
+        <span>Gửi lời chúc lên cây</span>
+      </button>
+      <button id="resetCameraBtn" class="glass-pill btn-circle-sm" title="Đặt lại góc nhìn cây thông">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       SCREEN 1: ACCESS GATE (Personal Access Code + Remember Device)
+       ====================================================================== -->
+  <section id="accessGate" class="fullscreen-overlay">
+    <div class="gate-card glass-pine">
+      <div class="gate-ornament-emblem" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="56" height="56">
+          <defs>
+            <radialGradient id="gStar" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fffbeb"/>
+              <stop offset="50%" stop-color="#fde047"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </radialGradient>
+          </defs>
+          <polygon points="32,4 38.5,22 58,24 43,36 47.5,56 32,45 16.5,56 21,36 6,24 25.5,22" fill="url(#gStar)"/>
+        </svg>
+      </div>
+
+      <p class="gate-eyebrow">CHRISTMAS WONDERLAND</p>
+      <h2 class="gate-title font-romantic">A Tree Full of Wishes</h2>
+      <p class="gate-subtitle">Nhập mã truy cập cá nhân để mở cánh cửa Giáng Sinh và treo lời chúc của riêng bạn lên cây thông chung.</p>
+
+      <form id="accessForm" class="gate-form" autocomplete="off">
+        <div class="input-group">
+          <label for="accessCodeInput">Mã truy cập cá nhân</label>
+          <input
+            id="accessCodeInput"
+            type="text"
+            maxlength="24"
+            placeholder="VD: NOEL-A827"
+            spellcheck="false"
+            required
+          />
+        </div>
+
+        <label class="remember-row">
+          <input id="rememberDeviceCheck" type="checkbox" checked />
+          <span class="custom-checkbox"></span>
+          <span class="remember-text">
+            <strong>Ghi nhớ thiết bị này</strong>
+            <small>Bỏ chọn nếu bạn dùng máy công cộng (Không ghi nhớ thiết bị này)</small>
+          </span>
+        </label>
+
+        <p id="gateError" class="gate-error hidden" role="alert"></p>
+
+        <button type="submit" id="gateSubmitBtn" class="btn-gold-primary full-width">
+          <span>Mở cánh cửa Giáng Sinh</span>
+          <span>✨</span>
+        </button>
+      </form>
+
+      <div class="gate-footer">
+        <button type="button" id="gateAdminLink" class="link-subtle">🛡️ Cổng quản trị dành cho Chủ cây</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       INHERITED STAGE: OWNER'S TYPEWRITER GREETING LETTER
+       ====================================================================== -->
+  <section id="letterStage" class="fullscreen-overlay hidden">
+    <div class="letter-card glass-letter">
+      <div class="letter-corner tl" aria-hidden="true">❄</div>
+      <div class="letter-corner tr" aria-hidden="true">✦</div>
+      <div class="letter-corner bl" aria-hidden="true">✦</div>
+      <div class="letter-corner br" aria-hidden="true">❄</div>
+
+      <p class="letter-eyebrow">LỜI NHẮN TỪ CHỦ NHÂN CÂY THÔNG</p>
+      <h2 id="letterTitle" class="letter-title font-romantic">Giáng Sinh An Lành</h2>
+
+      <div id="letterBodyWrap" class="letter-body-wrap" title="Chạm để hiện nhanh toàn bộ nội dung">
+        <span id="letterTyped"></span><span id="letterCursor" class="type-cursor"></span>
+      </div>
+
+      <div class="letter-actions">
+        <button id="letterToHeartBtn" class="btn-gold-primary">Mở hộp kỷ niệm Trái Tim ✨</button>
+        <button id="letterToTreeBtn" class="btn-outline-gold">Quay lại Cây thông 3D</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       INHERITED STAGE: HEART PHOTO COLLAGE (9x7) + LIGHTBOX
+       ====================================================================== -->
+  <section id="heartStage" class="fullscreen-overlay hidden">
+    <div class="heart-stage-inner">
+      <div class="heart-header">
+        <h2 class="font-romantic heart-title">Những Khoảnh Khắc Ấm Áp</h2>
+        <p class="heart-sub">Chạm vào từng khung ảnh để phóng to kỷ niệm</p>
+      </div>
+      <div id="heartGrid" class="heart-grid" role="list"></div>
+      <div class="heart-footer">
+        <button id="heartBackTreeBtn" class="btn-outline-gold">🎄 Quay lại Cây thông 3D</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to">
+    <button id="lbClose" class="lb-btn lb-close" aria-label="Đóng">✕</button>
+    <button id="lbPrev" class="lb-btn lb-prev" aria-label="Ảnh trước">‹</button>
+    <button id="lbNext" class="lb-btn lb-next" aria-label="Ảnh sau">›</button>
+    <div class="lb-content">
+      <div class="lb-frame">
+        <img id="lbImg" src="" alt="Ảnh kỷ niệm Giáng Sinh" />
+      </div>
+      <p id="lbCaption" class="lb-caption"></p>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       3-STEP WISH COMPOSER & 9-CATEGORY ORNAMENT GALLERY MODAL / DRAWER
+       ====================================================================== -->
+  <div id="wishModal" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wishModalTitle">
+    <div id="wishDrawer" class="wish-drawer glass-pine-textured">
+      <!-- Header & 3-Step Progress -->
+      <div class="drawer-top">
+        <div class="drawer-title-row">
+          <div>
+            <h2 id="wishModalTitle" class="drawer-heading">Gửi lời chúc lên cây</h2>
+            <div class="step-progress" aria-label="Tiến trình 3 bước">
+              <span class="step-bar active" data-step="1"></span>
+              <span class="step-bar" data-step="2"></span>
+              <span class="step-bar" data-step="3"></span>
+              <span id="stepCounterText" class="step-counter">1 / 3</span>
+            </div>
+          </div>
+          <div class="drawer-top-btns">
+            <button id="expandDrawerBtn" class="icon-btn-sm hide-sm" title="Mở rộng / Thu gọn bảng">⤢</button>
+            <button id="closeWishModalBtn" class="icon-btn-sm" aria-label="Đóng">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 1: Write Wish Card -->
+      <div id="composerStep1" class="composer-step">
+        <div class="parchment-card">
+          <div class="parchment-holly" aria-hidden="true">
+            <svg viewBox="0 0 80 32" width="74" height="30">
+              <path d="M40,18 C28,12 18,12 10,20 C18,24 28,24 40,18 Z" fill="#166534"/>
+              <path d="M40,18 C52,12 62,12 70,20 C62,24 52,24 40,18 Z" fill="#15803d"/>
+              <circle cx="36" cy="18" r="3.5" fill="#dc2626"/>
+              <circle cx="44" cy="18" r="3.5" fill="#dc2626"/>
+              <circle cx="40" cy="13" r="3.5" fill="#ef4444"/>
+            </svg>
+          </div>
+
+          <div class="parchment-field">
+            <label for="wishMessageInput">Lời chúc của bạn</label>
+            <textarea
+              id="wishMessageInput"
+              rows="6"
+              maxlength="600"
+              placeholder="Viết những điều ấm áp nhất bạn muốn gửi đến mùa Giáng Sinh năm nay..."
+            ></textarea>
+            <div class="char-counter-row">
+              <button type="button" id="inspireWishBtn" class="btn-inspire">✨ Gợi ý lời chúc</button>
+              <span id="wishCharCounter" class="mono-counter">0 / 600</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sender-panel">
+          <div class="input-group">
+            <label for="wishSenderInput">Tên hoặc biệt danh của bạn</label>
+            <input id="wishSenderInput" type="text" maxlength="40" placeholder="VD: Minh Anh, Người bí ẩn..." />
+          </div>
+
+          <label class="toggle-row">
+            <span>
+              <strong>Gửi ẩn danh</strong>
+              <small>Ẩn tên hiển thị trên nhãn của bạn (Chủ cây vẫn quản lý được theo mã)</small>
+            </span>
+            <input id="wishAnonToggle" type="checkbox" />
+            <span class="toggle-slider"></span>
+          </label>
+
+          <div class="privacy-callout">
+            <span class="lock-ic">🔒</span>
+            <p><strong>Riêng tư tuyệt đối:</strong> Vật phẩm sẽ hiện trên cây thông chung, nhưng <strong>chỉ bạn và chủ cây</strong> có thể đọc nội dung lời chúc này.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: 9-Category Ornament Gallery -->
+      <div id="composerStep2" class="composer-step hidden">
+        <!-- Sticky Live Preview -->
+        <div class="ornament-preview-stage">
+          <div id="previewGlowRing" class="preview-orb tier-sparkle">
+            <div id="previewSvgSlot" class="preview-svg-slot"></div>
+          </div>
+          <div class="preview-meta">
+            <div class="preview-badges">
+              <span id="previewTierBadge" class="tier-badge tier-sparkle">Sparkle</span>
+              <span id="previewCatBadge" class="cat-badge">SNOW & ICE</span>
+            </div>
+            <h3 id="previewOrnamentName">Bông Tuyết Pha Lê</h3>
+            <p id="previewOrnamentDesc">Lấp lánh ánh băng trong trẻo giữa đêm đông.</p>
+          </div>
+        </div>
+
+        <!-- Search & Tier Filter -->
+        <div class="gallery-controls">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="ornamentSearchInput" type="search" placeholder="Tìm vật phẩm (bông tuyết, chuông, tuần lộc...)" />
+          </div>
+
+          <div id="tierFilterBar" class="tier-filter-bar" role="tablist">
+            <button class="tier-pill active" data-tier="all">Tất cả</button>
+            <button class="tier-pill" data-tier="sparkle">Sparkle</button>
+            <button class="tier-pill" data-tier="dazzle">Dazzle</button>
+            <button class="tier-pill" data-tier="wonder">Wonder</button>
+            <button class="tier-pill" data-tier="starlight">Starlight Gala</button>
+          </div>
+
+          <div id="categoryTabBar" class="category-tab-bar" role="tablist">
+            <!-- Populated dynamically by script.js -->
+          </div>
+        </div>
+
+        <!-- Ornament Grid -->
+        <div id="ornamentGrid" class="ornament-grid custom-scroll"></div>
+      </div>
+
+      <!-- STEP 3: Final Review & Confirm -->
+      <div id="composerStep3" class="composer-step hidden">
+        <div class="review-box">
+          <div class="review-ornament-wrap">
+            <div id="reviewOrnamentSvg" class="review-svg"></div>
+            <div>
+              <span id="reviewTierBadge" class="tier-badge">Sparkle</span>
+              <h3 id="reviewOrnamentName">Tên vật phẩm</h3>
+              <small id="reviewSpecialNote" class="special-note hidden">✨ Kèm hiệu ứng phép thuật toàn cảnh khi đặt lên cây!</small>
+            </div>
+          </div>
+
+          <div class="review-card-preview">
+            <div class="review-sender-line">
+              <span>Từ:</span>
+              <strong id="reviewSenderName">Người gửi</strong>
+            </div>
+            <p id="reviewMessageText" class="review-message"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drawer Footer Buttons -->
+      <div class="drawer-footer">
+        <button id="composerBackBtn" class="btn-outline-gold hidden">← Quay lại</button>
+        <button id="composerNextBtn" class="btn-gold-primary">Chọn vật phẩm trang trí →</button>
+        <button id="composerSubmitBtn" class="btn-crimson-cta hidden">🎄 Xác nhận đặt lên cây</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       OWN ORNAMENT WISH READER / EDITOR MODAL
+       ====================================================================== -->
+  <div id="wishReaderModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card glass-letter">
+      <button id="closeReaderBtn" class="icon-btn-sm modal-close-abs" aria-label="Đóng">✕</button>
+      <div class="reader-top">
+        <div id="readerOrnamentSvg" class="reader-ornament-svg"></div>
+        <div>
+          <span id="readerTierBadge" class="tier-badge">Sparkle</span>
+          <h3 id="readerOrnamentName">Vật phẩm của bạn</h3>
+          <small id="readerTimestamp" class="text-muted"></small>
+        </div>
+      </div>
+
+      <div id="readerViewMode">
+        <p class="reader-from">Người gửi: <strong id="readerSender"></strong></p>
+        <div id="readerMessage" class="reader-message-box"></div>
+        <div class="reader-actions">
+          <button id="editOwnWishBtn" class="btn-outline-gold">✏️ Chỉnh sửa</button>
+          <button id="deleteOwnWishBtn" class="btn-danger-outline">🗑️ Xóa khỏi cây</button>
+        </div>
+      </div>
+
+      <form id="readerEditForm" class="hidden">
+        <div class="input-group">
+          <label for="editWishSender">Tên hiển thị</label>
+          <input id="editWishSender" type="text" maxlength="40" />
+        </div>
+        <div class="input-group">
+          <label for="editWishMessage">Nội dung lời chúc</label>
+          <textarea id="editWishMessage" rows="5" maxlength="600" required></textarea>
+        </div>
+        <div class="reader-actions">
+          <button type="button" id="cancelEditWishBtn" class="btn-outline-gold">Hủy</button>
+          <button type="submit" class="btn-gold-primary">Lưu thay đổi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MY WISHES LIST MODAL
+       ====================================================================== -->
+  <div id="myWishesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card glass-pine modal-lg">
+      <div class="modal-header-row">
+        <div>
+          <h3>✨ Lời chúc bạn đã treo lên cây</h3>
+          <small class="text-muted">Chạm vào từng mục để định vị vật phẩm hoặc chỉnh sửa lời chúc</small>
+        </div>
+        <button id="closeMyWishesBtn" class="icon-btn-sm" aria-label="Đóng">✕</button>
+      </div>
+      <div id="myWishesList" class="my-wishes-list custom-scroll"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       ADMIN PORTAL OVERLAY (Owner Only — 6 Management Sections)
+       ====================================================================== -->
+  <div id="adminPortal" class="admin-overlay hidden" role="dialog" aria-modal="true" aria-label="Trang quản trị người tặng">
+    <!-- Admin Login Gate -->
+    <div id="adminLoginView" class="admin-login-card glass-pine">
+      <button id="closeAdminLoginBtn" class="icon-btn-sm modal-close-abs">✕</button>
+      <p class="gate-eyebrow">OWNER PORTAL</p>
+      <h2 class="font-romantic gate-title">Quản Trị Cây Thông</h2>
+      <p class="gate-subtitle">Khu vực dành riêng cho Chủ sở hữu website để xem toàn bộ lời chúc, tạo mã người nhận và quản lý thiết bị.</p>
+      <form id="adminLoginForm" class="gate-form">
+        <div class="input-group">
+          <label for="adminPassInput">Mật khẩu Chủ sở hữu</label>
+          <input id="adminPassInput" type="password" placeholder="Nhập mật khẩu quản trị..." required />
+        </div>
+        <p id="adminLoginError" class="gate-error hidden"></p>
+        <button type="submit" class="btn-gold-primary full-width">Đăng nhập Quản trị 🛡️</button>
+      </form>
+    </div>
+
+    <!-- Admin Main Workspace -->
+    <div id="adminWorkspace" class="admin-workspace hidden">
+      <aside class="admin-sidebar">
+        <div class="admin-brand">
+          <span class="brand-star">✦</span>
+          <div>
+            <strong>Wonderland Admin</strong>
+            <small>Cổng Chủ sở hữu</small>
+          </div>
+        </div>
+        <nav class="admin-nav">
+          <button class="admin-nav-btn active" data-tab="dashboard">📊 Dashboard</button>
+          <button class="admin-nav-btn" data-tab="wishes">💌 Quản lý lời chúc</button>
+          <button class="admin-nav-btn" data-tab="recipients">🎟️ Người nhận & Mã</button>
+          <button class="admin-nav-btn" data-tab="ornaments">🎁 Quản lý vật phẩm</button>
+          <button class="admin-nav-btn" data-tab="devices">📱 Thiết bị & Phiên</button>
+          <button class="admin-nav-btn" data-tab="settings">⚙️ Cài đặt website</button>
+        </nav>
+        <div class="admin-sidebar-footer">
+          <button id="adminBackToTreeBtn" class="btn-outline-gold full-width">← Quay về Cây 3D</button>
+          <button id="adminLogoutBtn" class="btn-danger-outline full-width">Đăng xuất Admin</button>
+        </div>
+      </aside>
+
+      <main class="admin-main custom-scroll">
+        <!-- Tab 1: Dashboard -->
+        <section class="admin-tab" data-panel="dashboard">
+          <h2>Tổng quan hoạt động</h2>
+          <div class="kpi-grid">
+            <div class="kpi-card"><span>Tổng người tham gia</span><strong id="kpiParticipants">0</strong></div>
+            <div class="kpi-card"><span>Tổng lời chúc trên cây</span><strong id="kpiWishes">0</strong></div>
+            <div class="kpi-card"><span>Thiết bị đang hoạt động</span><strong id="kpiSessions">0</strong></div>
+            <div class="kpi-card"><span>Vật phẩm yêu thích</span><strong id="kpiTopOrnament">—</strong></div>
+          </div>
+          <div class="admin-card">
+            <h3>Top danh mục được chọn nhiều nhất</h3>
+            <div id="adminCategoryStats" class="bar-stats-list"></div>
+          </div>
+          <div class="admin-card">
+            <h3>Hoạt động gần đây</h3>
+            <div id="adminRecentActivity" class="activity-list"></div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Wishes -->
+        <section class="admin-tab hidden" data-panel="wishes">
+          <div class="admin-section-head">
+            <h2>Toàn bộ lời chúc riêng tư</h2>
+            <div class="admin-filters">
+              <input id="adminWishSearch" type="search" placeholder="Tìm nội dung, tên người gửi..." />
+              <select id="adminWishRecipientFilter"><option value="all">Tất cả người nhận</option></select>
+            </div>
+          </div>
+          <div id="adminWishesList" class="admin-wishes-grid"></div>
+        </section>
+
+        <!-- Tab 3: Recipients & Codes -->
+        <section class="admin-tab hidden" data-panel="recipients">
+          <h2>Quản lý Người nhận & Mã truy cập</h2>
+          <form id="createRecipientForm" class="admin-card inline-form">
+            <div class="input-group">
+              <label for="newRecipientName">Tên gợi nhớ người nhận</label>
+              <input id="newRecipientName" type="text" placeholder="VD: Minh Thư" required />
+            </div>
+            <div class="input-group">
+              <label for="newRecipientCode">Mã truy cập (để trống để tự sinh)</label>
+              <input id="newRecipientCode" type="text" placeholder="VD: NOEL-M829" />
+            </div>
+            <button type="submit" class="btn-gold-primary">+ Tạo mã mới</button>
+          </form>
+          <div id="newCodeBanner" class="new-code-banner hidden"></div>
+          <div class="admin-card table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr><th>Người nhận</th><th>Gợi ý mã</th><th>Số lời chúc</th><th>Trạng thái</th><th>Thao tác</th></tr>
+              </thead>
+              <tbody id="adminRecipientsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Tab 4: Ornaments -->
+        <section class="admin-tab hidden" data-panel="ornaments">
+          <h2>Quản lý Kho vật phẩm</h2>
+          <p class="text-muted">Bật hoặc tắt hiển thị vật phẩm trên kho lựa chọn của người nhận.</p>
+          <div id="adminOrnamentsList" class="admin-ornaments-grid"></div>
+        </section>
+
+        <!-- Tab 5: Devices & Sessions -->
+        <section class="admin-tab hidden" data-panel="devices">
+          <h2>Lịch sử thiết bị & Quản lý phiên đăng nhập</h2>
+          <div class="admin-card table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr><th>Người nhận</th><th>Thiết bị / HĐH</th><th>Trình duyệt</th><th>Đăng nhập gần nhất</th><th>Ghi nhớ</th><th>Trạng thái</th><th>Hành động</th></tr>
+              </thead>
+              <tbody id="adminDevicesBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Tab 6: Website Settings -->
+        <section class="admin-tab hidden" data-panel="settings">
+          <h2>Cài đặt Website, Thiệp & Trái Tim Ảnh</h2>
+          <form id="adminSettingsForm" class="admin-card settings-form">
+            <div class="input-group">
+              <label for="setTreeTitle">Tên cây thông (Hiển thị trên HUD)</label>
+              <input id="setTreeTitle" type="text" maxlength="60" />
+            </div>
+            <div class="input-group">
+              <label for="setLetterTitle">Tiêu đề Thiệp chúc từ Chủ nhân</label>
+              <input id="setLetterTitle" type="text" maxlength="80" />
+            </div>
+            <div class="input-group">
+              <label for="setLetterBody">Nội dung Thiệp đánh máy</label>
+              <textarea id="setLetterBody" rows="5"></textarea>
+            </div>
+            <div class="input-group">
+              <label for="setHeartPhotos">Thay đổi bộ ảnh trong Khung Trái Tim (chọn nhiều ảnh)</label>
+              <input id="setHeartPhotos" type="file" multiple accept="image/*" />
+              <small id="setPhotoStatus" class="text-muted">Đang sử dụng 12 bức tranh Giáng Sinh mặc định.</small>
+            </div>
+            <button type="submit" class="btn-gold-primary">💾 Lưu cấu hình website</button>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Main ES Module Entry Point -->
+  <script type="module" src="./script.js"></script>
+</body>
+</html>
